@@ -44,9 +44,15 @@ export default defineNuxtConfig({
             { code: 'en', name: 'English', language: 'en-US', dir: 'ltr' },
             { code: 'es', name: 'Español', language: 'es-ES', dir: 'ltr' }
         ],
-        strategy: 'prefix_and_default',
+        // The default locale only lives at the root: '/fr' would duplicate '/'
+        strategy: 'prefix_except_default',
         defaultLocale: 'fr',
         detectBrowserLanguage: { useCookie: true, fallbackLocale: 'fr', cookieKey: 'i18n_redirected', redirectOn: 'root' }
+    },
+    routeRules: {
+        // '/fr' used to be served and was crawled, send it permanently to the root
+        '/fr': { redirect: { to: '/', statusCode: 301 } },
+        '/fr/**': { redirect: { to: '/', statusCode: 301 } }
     },
     runtimeConfig: {
         mailUser: process.env.NUXT_MAIL_USER,
