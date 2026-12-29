@@ -288,7 +288,7 @@ projects:
       #   to: https://sebastien-villebrun.com/movie-db-app/api/movies
       github_button: 
         label: GitHub
-        to: https://github.com/SVILLEBRUN/Movie_db_app
+        to: https://github.com/SVILLEBRUN/Movie_db_api
       image: /projects/movie_db_api.jpg
       main_stack: [ Express.js, MongoDB, JWT ]
       stack: 
