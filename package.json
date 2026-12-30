@@ -15,8 +15,8 @@
     "postinstall": "nuxt prepare"
   },
   "dependencies": {
-    "@lottiefiles/dotlottie-vue": "^0.11.28",
-    "@lottiefiles/dotlottie-web": "0.81.0",
+    "@lottiefiles/dotlottie-vue": "^0.13.5",
+    "@lottiefiles/dotlottie-web": "0.85.0",
     "@nuxt/content": "^3.17.1",
     "@nuxt/image": "^2.2.1",
     "@nuxt/ui": "^4.13.3",
