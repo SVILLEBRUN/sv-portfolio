@@ -71,7 +71,7 @@ Both answer in plain text on purpose: the internal requests of the error page ca
 
 ## Deployment
 
-A push to `master` triggers [.github/workflows/docker-image.yml](.github/workflows/docker-image.yml) on a **self-hosted** runner. It builds two `linux/arm64` images and pushes them to Docker Hub:
+A push to `master` triggers [.github/workflows/docker-image.yml](.github/workflows/docker-image.yml) on a runner hosted by GitHub (`ubuntu-24.04-arm`). Keep it that way: self-hosted runners are not meant for public repositories. It builds two `linux/arm64` images and pushes them to Docker Hub:
 
 - `sebvillebrun/sv-portfolio-dependencies:latest` ([Dockerfile.dependencies](Dockerfile.dependencies)), the installed `node_modules`. A `dorny/paths-filter` step only rebuilds it when `Dockerfile.dependencies`, `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml` or `.npmrc` change. Keep that list in sync with the files the Dockerfile copies.
 - `sebvillebrun/sv-portfolio:latest`, the `production-stage` target of the [Dockerfile](Dockerfile), which starts `FROM` the dependencies image. Its build stage fails if the manifests differ from the ones baked into the dependencies image, rather than shipping stale `node_modules`.
