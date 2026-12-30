@@ -60,6 +60,12 @@ Copy `.env.example` to `.env` (ignored by git and Docker): `NUXT_MAIL_USER`, `NU
 
 `better-sqlite3` is only used as Nuxt Content's local database (`.data/`).
 
+### Server protections
+
+[limitBody.ts](server/middleware/limitBody.ts) protects the routes that modules expose publicly: it refuses (413) any body over 1 kB, or without a declared length, except on `/api/contact`, which has its own limit. A new endpoint that needs a larger body must be exempted there.
+
+It answers in plain text on purpose: the internal requests of the error page carry the visitor's headers and would be refused too. The Nitro cache is capped in [nuxt.config.ts](nuxt.config.ts) (`nitro.storage.cache`).
+
 ## Deployment
 
 A push to `master` triggers [.github/workflows/docker-image.yml](.github/workflows/docker-image.yml) on a **self-hosted** runner. It builds two `linux/arm64` images and pushes them to Docker Hub:

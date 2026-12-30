@@ -54,6 +54,12 @@ export default defineNuxtConfig({
         '/fr': { redirect: { to: '/', statusCode: 301 } },
         '/fr/**': { redirect: { to: '/', statusCode: 301 } }
     },
+    nitro: {
+        storage: {
+            // The default in-memory cache never evicts, and visitors choose some of its keys (icons, sitemap)
+            cache: { driver: 'lru-cache', max: 500, maxSize: 20_000_000 }
+        }
+    },
     runtimeConfig: {
         mailUser: process.env.NUXT_MAIL_USER,
         mailPass: process.env.NUXT_MAIL_PASS,
