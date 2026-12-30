@@ -71,6 +71,7 @@ export default defineEventHandler(async (event) => {
             text,
         })
     } catch (error) {
+        refundSharedContactQuota()
         // The full error can contain visitor data and line breaks: only log its code
         console.error('[API/Contact] Failed to send email via Nodemailer:', (error as { code?: string }).code ?? 'unknown')
         throw createError({
