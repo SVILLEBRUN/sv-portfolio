@@ -17,12 +17,17 @@
                 </template>
             </span>
         </button>
-        <DotLottieVue v-if="isEmailCopied" class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-0" style="height: 500px; width: 500px" autoplay loop src="https://lottie.host/2b246bfa-63e9-4c47-8fd4-a624cb7a2120/5ty8nNAPLc.lottie" />
+        <DotLottieVue v-if="isEmailCopied" class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-0" style="height: 500px; width: 500px" autoplay loop :src="animationUrl" />
     </div>
 </template>
 
 <script setup lang="ts">
-import { DotLottieVue } from '@lottiefiles/dotlottie-vue'
+import { DotLottieVue, setWasmUrl } from '@lottiefiles/dotlottie-vue'
+import wasmUrl from '@lottiefiles/dotlottie-web/dotlottie-player.wasm?url'
+import animationUrl from '~/assets/animations/email-copied.lottie?url'
+
+// The player downloads its engine from a public CDN by default: serve our own copy
+setWasmUrl(wasmUrl)
 
 const props = defineProps<{
     email: string
