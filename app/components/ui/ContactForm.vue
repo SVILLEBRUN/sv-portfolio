@@ -133,12 +133,12 @@ const DRAFT_KEY = 'contact_form_draft'
 
 const hasDraftToRestore = ref(false)
 const savedDraft = ref<{ subject?: string; message?: string } | null>(null)
-const savedIdentity = ref<Pick<ContactDraft, 'fullname' | 'email'>>({})
 
-// Storage can be unavailable (private mode, blocked site data): never let it throw
+// Kept in sessionStorage: the browser deletes it with the tab, so the next person using
+// a shared computer can't read it. Storage can be unavailable (private mode, blocked site data): never let it throw
 function readDraft(): ContactDraft | null {
     try {
-        const rawData = localStorage.getItem(DRAFT_KEY)
+        const rawData = sessionStorage.getItem(DRAFT_KEY)
         return rawData ? JSON.parse(rawData) : null
     } catch (e) {
         console.error('Failed to read the contact form draft', e)
@@ -148,17 +148,28 @@ function readDraft(): ContactDraft | null {
 
 function saveDraft(draft: ContactDraft): void {
     try {
-        localStorage.setItem(DRAFT_KEY, JSON.stringify(draft))
+        sessionStorage.setItem(DRAFT_KEY, JSON.stringify(draft))
     } catch (e) {
         console.error('Failed to save the contact form draft', e)
     }
 }
 
+function deleteDraft(): void {
+    try {
+        sessionStorage.removeItem(DRAFT_KEY)
+        // Drafts used to be kept here without expiration: clean up returning visitors' browsers
+        localStorage.removeItem(DRAFT_KEY)
+    } catch (e) {
+        console.error('Failed to delete the contact form draft', e)
+    }
+}
+
 onMounted(() => {
     const parsed = readDraft()
-    if (!parsed) return
-
-    savedIdentity.value = { fullname: parsed.fullname, email: parsed.email }
+    if (!parsed) {
+        deleteDraft()
+        return
+    }
 
     // 1. Always restore fullname and email
     if (parsed.fullname) state.fullname = parsed.fullname
@@ -188,10 +199,9 @@ function restoreDraft() {
     }
 }
 
-// Forget the saved subject and message, keep only the stored name and email
 function dismissDraft() {
     discardRestoreOffer()
-    saveDraft({ ...savedIdentity.value })
+    deleteDraft()
 }
 
 const schema = z.object({
@@ -240,10 +250,7 @@ async function onSubmit(event: FormSubmitEvent<FormSchema>) {
     })
 
     discardRestoreOffer()
-    saveDraft({
-        fullname: event.data.fullname,
-        email: event.data.email
-    })
+    deleteDraft()
 
     Object.assign(state, { subject: '', message: '' })
 }
