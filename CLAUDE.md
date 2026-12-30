@@ -68,7 +68,7 @@ Two middlewares in `server/middleware/` protect the routes that modules expose p
 - [limitBody.ts](server/middleware/limitBody.ts) refuses (413) any body over 1 kB, or without a declared length, except on `/api/contact`, which has its own limit. A new endpoint that needs a larger body must be exempted there.
 - [restrictImages.ts](server/middleware/restrictImages.ts) refuses (400) the `/_ipx` modifiers our pages don't use. A `NuxtImg` with a new format, `fit` or other modifier needs it added there, otherwise the image doesn't load.
 
-Both answer in plain text on purpose: the internal requests of the error page carry the visitor's headers and would be refused too. The Nitro cache is capped in [nuxt.config.ts](nuxt.config.ts) (`nitro.storage.cache`).
+Both answer in plain text on purpose: the internal requests of the error page carry the visitor's headers and would be refused too. The security headers are set for every route in `routeRules`. The full Content Security Policy is only in report mode: a new external script, image or API must be added to it. The Nitro cache is capped in [nuxt.config.ts](nuxt.config.ts) (`nitro.storage.cache`).
 
 ## Deployment
 

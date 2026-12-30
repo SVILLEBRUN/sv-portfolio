@@ -52,6 +52,25 @@ export default defineNuxtConfig({
         detectBrowserLanguage: { useCookie: true, fallbackLocale: 'fr', cookieKey: 'i18n_redirected', redirectOn: 'root' }
     },
     routeRules: {
+        '/**': {
+            headers: {
+                'X-Content-Type-Options': 'nosniff',
+                'X-Frame-Options': 'SAMEORIGIN',
+                'Referrer-Policy': 'strict-origin-when-cross-origin',
+                // 30 days, for this host only: no includeSubDomains
+                'Strict-Transport-Security': 'max-age=2592000',
+                'Content-Security-Policy': "object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
+                // Only reported in the browser console for now: enforce it once production shows no violation
+                'Content-Security-Policy-Report-Only': [
+                    "default-src 'self'",
+                    // Nuxt and Cloudflare write inline scripts, Nuxt Content and dotLottie run WebAssembly
+                    "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'",
+                    "style-src 'self' 'unsafe-inline'",
+                    "img-src 'self' data:",
+                    "worker-src 'self' blob:"
+                ].join('; ')
+            }
+        },
         // '/fr' used to be served and was crawled, send it permanently to the root
         '/fr': { redirect: { to: '/', statusCode: 301 } },
         '/fr/**': { redirect: { to: '/', statusCode: 301 } }
