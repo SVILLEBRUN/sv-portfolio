@@ -19,12 +19,15 @@ FROM node:26-alpine AS production-stage
 RUN apk update && apk upgrade --no-cache
 WORKDIR /app
 
-COPY --from=build /app/.output ./
+# Nuxt Content writes its SQLite database next to the server files at startup
+COPY --from=build --chown=node:node /app/.output ./
 
 ENV NODE_ENV=production
 ENV PORT=8081
 ENV HOST=0.0.0.0
 
 EXPOSE 8081
+
+USER node
 
 CMD ["node", "server/index.mjs"]

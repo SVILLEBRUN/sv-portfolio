@@ -12,5 +12,7 @@ services:
       - NODE_ENV=production
       - PORT=8081
       - HOST=0.0.0.0
-    env_file:
-      - .env
+      # Read from .env by Compose: list each variable, never pass the whole file
+      - NUXT_MAIL_USER=${NUXT_MAIL_USER}
+      - NUXT_MAIL_PASS=${NUXT_MAIL_PASS}
+      - NUXT_MAIL_TARGET=${NUXT_MAIL_TARGET}

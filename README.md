@@ -173,7 +173,7 @@ Every push to `master` deploys to production. The [GitHub Actions workflow](.git
 - `sebvillebrun/sv-portfolio-dependencies:latest`, from [Dockerfile.dependencies](Dockerfile.dependencies): the `node_modules` installed with pnpm. It is only rebuilt when `Dockerfile.dependencies`, `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml` or `.npmrc` change, so most deployments skip the dependency install.
 - `sebvillebrun/sv-portfolio:latest`, the `production-stage` target of the [Dockerfile](Dockerfile), built on top of the dependencies image.
 
-The image only contains the Nitro output and listens on port `8081`. The mail variables must be passed to the container at runtime.
+The image only contains the Nitro output, runs as the unprivileged `node` user and listens on port `8081`. The three mail variables must be passed to the container at runtime, one by one rather than through a shared `env_file`.
 
 ---
 
