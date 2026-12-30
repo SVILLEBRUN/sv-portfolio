@@ -24,7 +24,7 @@
     "@takumi-rs/core": "^2.24.2",
     "@vueuse/motion": "^3.0.3",
     "better-sqlite3": "^13.2.0",
-    "nodemailer": "^10.6.11",
+    "nodemailer": "^11.4.1",
     "nuxt": "^4.7.1",
     "tailwindcss": "^4.3.5",
     "vue": "^3.5.48",
