@@ -168,7 +168,7 @@ docker build -f Dockerfile.dependencies -t sebvillebrun/sv-portfolio-dependencie
 
 #### Deployment
 
-Every push to `master` deploys to production. The [GitHub Actions workflow](.github/workflows/docker-image.yml) runs on an ARM runner hosted by GitHub and builds two images for `linux/arm64`, pushed to Docker Hub:
+Every push to `master` deploys to production. The [GitHub Actions workflow](.github/workflows/docker-image.yml) runs on a self-hosted runner and builds two images for `linux/arm64`, pushed to Docker Hub:
 
 - `sebvillebrun/sv-portfolio-dependencies:latest`, from [Dockerfile.dependencies](Dockerfile.dependencies): the `node_modules` installed with pnpm. It is only rebuilt when `Dockerfile.dependencies`, `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml` or `.npmrc` change, so most deployments skip the dependency install.
 - `sebvillebrun/sv-portfolio:latest`, the `production-stage` target of the [Dockerfile](Dockerfile), built on top of the dependencies image.

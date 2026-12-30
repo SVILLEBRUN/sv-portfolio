@@ -9,8 +9,7 @@ permissions:
 
 jobs:
   build:
-    # Hosted by GitHub on purpose: self-hosted runners are not meant for public repositories
-    runs-on: ubuntu-24.04-arm
+    runs-on: self-hosted
 
     steps:
       - name: Checkout repository

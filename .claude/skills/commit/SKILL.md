@@ -92,7 +92,7 @@ EOF
 
 If the environment asks for trailer lines at the end of the message (for example `Co-Authored-By:`), add them to every commit.
 
-**Never push** unless explicitly asked: a push to `master` triggers the workflow that builds and publishes the production image. Do not force-push, open a PR or rewrite history (amend, rebase, reset of commits) unless explicitly asked. Leave older commits that predate these conventions as they are.
+**Never push** unless explicitly asked: a push to `master` triggers the self-hosted workflow that builds and publishes the production image. Do not force-push, open a PR or rewrite history (amend, rebase, reset of commits) unless explicitly asked. Leave older commits that predate these conventions as they are.
 
 ## 6. Summarize
 
