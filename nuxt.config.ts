@@ -14,7 +14,9 @@ export default defineNuxtConfig({
     image: {
         dir: 'assets/images',
         ipx: {
-            maxAge: 2592000
+            maxAge: 2592000,
+            // Largest size requested by the pages is 1440px, see server/middleware/restrictImages.ts
+            maxOutputDimension: 2048
         }
     },
     fonts: {
