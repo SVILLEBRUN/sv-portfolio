@@ -75,6 +75,11 @@ export default defineNuxtConfig({
         '/fr': { redirect: { to: '/', statusCode: 301 } },
         '/fr/**': { redirect: { to: '/', statusCode: 301 } }
     },
+    vite: {
+        // Development only: the warmup of Nuxt 4.7 runs the dotLottie WASM file that EmailButton.vue imports as a
+        // mere URL, and fails on its "wbg" import. The first page load is a bit slower without it.
+        warmupEntry: false
+    },
     nitro: {
         storage: {
             // The default in-memory cache never evicts, and visitors choose some of its keys (icons, sitemap)
