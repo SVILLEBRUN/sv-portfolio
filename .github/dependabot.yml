@@ -4,14 +4,26 @@ updates:
     directory: /
     schedule:
       interval: monthly
+    # Leaves time to spot a hijacked release. Security updates are not delayed.
+    cooldown:
+      default-days: 30
+    # Majors are migrated by hand. Security updates still go through.
+    ignore:
+      - dependency-name: "*"
+        update-types: [ "version-update:semver-major" ]
     groups:
       minor-and-patch:
+        applies-to: version-updates
         update-types: [ "minor", "patch" ]
+    open-pull-requests-limit: 3
 
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: monthly
+    cooldown:
+      default-days: 30
     groups:
       actions:
         patterns: [ "*" ]
+    open-pull-requests-limit: 1
