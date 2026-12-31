@@ -19,6 +19,11 @@ export default defineNuxtConfig({
             maxOutputDimension: 2048
         }
     },
+    icon: {
+        // Every icon comes from the installed @iconify-json collections. By default, the server and the browser would
+        // request any other one from api.iconify.design
+        fallbackToApi: false
+    },
     fonts: {
         families: [
             { name: 'Plus Jakarta Sans', provider: 'google', weights: ['200 800'], styles: ['normal', 'italic'] }

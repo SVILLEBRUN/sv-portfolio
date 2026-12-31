@@ -18,8 +18,14 @@ test('a test cannot leave this machine', async () => {
 })
 
 test('a connection attempted by the server is reported, even though the server hides the error', async () => {
-    // Icons outside the installed collections are requested from Iconify
-    const res = await server.request('/api/_nuxt_icon/not-installed.json?icons=home')
-    expect(res.status).toBeGreaterThanOrEqual(400)
-    expect(await takeBlocked()).toEqual(['api.iconify.design:443'])
+    // This server has no fake Gmail, so the message goes towards the real one
+    const res = await server.request('/api/contact', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ from: 'Ada', replyTo: 'ada@example.com', subject: 'Hello', text: 'Hello' })
+    })
+    expect(res.status).toBe(500)
+    const targets = await takeBlocked()
+    expect(targets.length).toBeGreaterThan(0)
+    expect(new Set(targets)).toEqual(new Set(['DNS smtp.gmail.com']))
 })

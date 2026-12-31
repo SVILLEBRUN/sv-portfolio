@@ -202,3 +202,8 @@ test('the icons are served from the installed collections', async () => {
         expect(JSON.parse(res.text).icons).toHaveProperty(icon!)
     }
 })
+
+test('an icon that is not installed is not requested from another site', async () => {
+    const res = await server.request('/api/_nuxt_icon/not-installed.json?icons=home')
+    expect(res.status).toBe(404)
+})
