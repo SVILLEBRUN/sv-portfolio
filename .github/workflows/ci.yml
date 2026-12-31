@@ -11,9 +11,36 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # On GitHub, never on the self-hosted runner: a pull request runs code nobody has reviewed yet.
+  # ARM like production, so the images are the ones production gets.
+  test:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+
+      # Same major version of pnpm as Dockerfile.dependencies
+      - name: Install dependencies
+        run: |
+          npm install --global pnpm@12.31.0
+          pnpm install --frozen-lockfile
+
+      - name: Install Chromium
+        run: pnpm exec playwright install --with-deps --only-shell chromium
+
+      - name: Run the tests
+        run: pnpm test
+
   build:
-    # On GitHub, never on the self-hosted runner: a pull request runs code nobody has reviewed yet.
-    # ARM like production, so the images are the ones production gets.
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 30
 
@@ -23,9 +50,17 @@ jobs:
         with:
           persist-credentials: false
 
-      # The Dockerfile starts from the dependencies image: the one built here, not the published one
-      - name: Build dependencies image
-        run: docker build . --file ./Dockerfile.dependencies --tag sebvillebrun/sv-portfolio-dependencies:latest
+      - name: Set up Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
 
-      - name: Build application image
-        run: docker build . --file ./Dockerfile --target production-stage --tag app:ci
+      # Same major version of pnpm as Dockerfile.dependencies
+      - name: Install dependencies
+        run: |
+          npm install --global pnpm@12.31.0
+          pnpm install --frozen-lockfile
+
+      # Builds the dependencies image too: the application image starts from this one, not from the published one
+      - name: Build the production image and check that it answers
+        run: pnpm test:image

@@ -21,7 +21,7 @@ Live at **[sebastien-villebrun.com](https://sebastien-villebrun.com)**.
 - **🎨 Smooth Animations:** Interactive UI micro-interactions driven by `@vueuse/motion` and Lottie.
 - **📩 Integrated Contact Form:** Direct email delivery through a Nitro server route (`/api/contact`) powered by [Nodemailer](https://nodemailer.com/) (Gmail SMTP).
 - **🐳 Docker Ready:** Fully containerized setup with optimized builds for both Development and Production.
-- **🛡️ Type Safe:** Written in TypeScript, with every piece of content validated by zod schemas.
+- **🛡️ Type Safe:** Written in TypeScript, with the structure of the content described by zod schemas.
 
 ---
 
@@ -136,7 +136,28 @@ Image paths in the content (e.g. `/projects/...`) are relative to `app/assets/im
 
 ---
 
-### 5. 📦 Production & Deployment
+### 5. 🧪 Tests
+
+The tests run the production build of the site, with [Vitest](https://vitest.dev/) and Chromium ([Playwright](https://playwright.dev/)). Install the browser once, then run the whole suite:
+
+```bash
+pnpm exec playwright install --only-shell chromium
+pnpm test
+```
+
+They need neither `.env` nor a Gmail account: a local mail server receives the messages, and any connection to another machine makes the test fail. Only the build downloads the font files. `openssl` must be installed.
+
+To check that the production Docker image builds, starts and answers:
+
+```bash
+pnpm test:image
+```
+
+To add a test, put it in the matching `test/*.test.ts` file: `pages` (content, languages, SEO), `protections` (limits, images, headers), `contact` (contact form API) or `browser` (what a visitor does on the page). Run a single file with `pnpm test test/contact.test.ts`. Both commands also run on every pull request.
+
+---
+
+### 6. 📦 Production & Deployment
 
 #### Local Build
 
@@ -177,6 +198,6 @@ The image only contains the Nitro output, runs as the unprivileged `node` user a
 
 ---
 
-### 6. 📄 License
+### 7. 📄 License
 
 This project is released under the [MIT License](LICENSE).
