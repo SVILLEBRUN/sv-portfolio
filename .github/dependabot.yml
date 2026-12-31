@@ -6,7 +6,7 @@ updates:
       interval: monthly
     # Leaves time to spot a hijacked release. Security updates are not delayed.
     cooldown:
-      default-days: 30
+      default-days: 7
     # Majors are migrated by hand. Security updates still go through.
     ignore:
       - dependency-name: "*"
@@ -22,7 +22,7 @@ updates:
     schedule:
       interval: monthly
     cooldown:
-      default-days: 30
+      default-days: 7
     groups:
       actions:
         patterns: [ "*" ]
