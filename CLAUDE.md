@@ -27,13 +27,15 @@ pnpm dev              # http://localhost:3000
 pnpm build            # Nitro build into .output/
 pnpm preview          # preview the production build
 pnpm generate         # static build (not used in production)
+pnpm test             # the whole suite: builds the app in .test-build/, then runs Vitest and Chromium (about 30 s)
+pnpm test:image       # builds the production image under a :test tag and checks that it answers (needs Docker)
 
 docker compose up                                    # containerized dev with HMR (dev.Dockerfile), port 8081 (HMR on 24678)
 docker compose -f docker-compose.prod.yml up --build # local production image, port 8081, reads .env
 docker build -f Dockerfile.dependencies -t sebvillebrun/sv-portfolio-dependencies:latest .  # needed before the line above if dependencies changed
 ```
 
-No tests, linter or typecheck are configured in this project.
+No linter or typecheck is configured in this project.
 
 ## Environment variables
 
@@ -69,6 +71,26 @@ Two middlewares in `server/middleware/` protect the routes that modules expose p
 - [restrictImages.ts](server/middleware/restrictImages.ts) refuses (400) the `/_ipx` modifiers our pages don't use. A `NuxtImg` with a new format, `fit` or other modifier needs it added there, otherwise the image doesn't load.
 
 Both answer in plain text on purpose: the internal requests of the error page carry the visitor's headers and would be refused too. The security headers are set for every route in `routeRules`. The full Content Security Policy is only in report mode: a new external script, image or API must be added to it. It doesn't allow `eval`, hence `z.config({ jitless: true })` in `ContactForm.vue`. The Nitro cache is capped in [nuxt.config.ts](nuxt.config.ts) (`nitro.storage.cache`).
+
+## Tests
+
+Every change of behaviour ships with its tests, in the same commit.
+
+- **New feature**: test the normal case, the edge cases and, if the route is protected, who must be refused.
+- **Fixed bug**: first write a test that fails because of the bug, then fix it. If a known failure (`test.fails`) covers it, remove its mark.
+- **Behaviour changed on purpose**: adapt the tests concerned and say so in your summary. Never weaken or delete a test just to make it pass.
+- **No test needed**: text, style, documentation, or a refactoring that is already covered.
+
+Before saying that the work is done, run `pnpm test` and give the result. Also run `pnpm test:image` after a change to the Dockerfiles or the dependencies.
+
+How the suite works:
+
+- `test/*.test.ts` run against the real production server, in its own process ([test/support/server.ts](test/support/server.ts)). The app is rebuilt on every run, without `.env` and without touching `.nuxt`, so `pnpm dev` can stay open. Chromium must be installed once: `pnpm exec playwright install --only-shell chromium`.
+- **Nothing leaves the machine**: a connection to another host is refused and fails the test, even when the app swallows the error ([test/support/network-guard.ts](test/support/network-guard.ts)). Only the build downloads the font files. Gmail is played by a local SMTP server ([test/support/gmail.ts](test/support/gmail.ts)).
+- The clock of the server is frozen: move it with `server.advanceClock()`, never wait. The contact counters live in memory, so `contact.test.ts` starts a new server for each test.
+- Use `server.request()` rather than `fetch`, which follows redirects and rewrites `..` in paths.
+- The texts change often: check the structure, the language or the difference between two languages, never a sentence.
+- The repository and its CI logs are public: no test, comment or commit message may describe a flaw that is not fixed yet.
 
 ## Deployment
 

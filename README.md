@@ -136,7 +136,28 @@ Image paths in the content (e.g. `/projects/...`) are relative to `app/assets/im
 
 ---
 
-### 5. 📦 Production & Deployment
+### 5. 🧪 Tests
+
+The tests run the production build of the site, with [Vitest](https://vitest.dev/) and Chromium ([Playwright](https://playwright.dev/)). Install the browser once, then run the whole suite:
+
+```bash
+pnpm exec playwright install --only-shell chromium
+pnpm test
+```
+
+They need neither `.env` nor a Gmail account: a local mail server receives the messages, and any connection to another machine makes the test fail. Only the build downloads the font files. `openssl` must be installed.
+
+To check that the production Docker image builds, starts and answers:
+
+```bash
+pnpm test:image
+```
+
+To add a test, put it in the matching `test/*.test.ts` file: `pages` (content, languages, SEO), `protections` (limits, images, headers), `contact` (contact form API) or `browser` (what a visitor does on the page). Run a single file with `pnpm test test/contact.test.ts`. Both commands also run on every pull request.
+
+---
+
+### 6. 📦 Production & Deployment
 
 #### Local Build
 
@@ -177,6 +198,6 @@ The image only contains the Nitro output, runs as the unprivileged `node` user a
 
 ---
 
-### 6. 📄 License
+### 7. 📄 License
 
 This project is released under the [MIT License](LICENSE).
