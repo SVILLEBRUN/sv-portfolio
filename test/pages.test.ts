@@ -98,10 +98,7 @@ describe('translations', () => {
     }
 
     // A field missing in one language leaves a hole in the page, without any error
-    test.each(['index', 'header', 'seo', 'error', 'about_me'])('%s fills the same fields in every language', expectSameFields)
-
-    // Known failure: the postal address is missing from the English footer, its key is misspelled in content/en/footer.yml
-    test.fails('footer fills the same fields in every language', () => expectSameFields('footer'))
+    test.each(['index', 'header', 'footer', 'seo', 'error', 'about_me'])('%s fills the same fields in every language', expectSameFields)
 })
 
 describe('choice of the language', () => {
