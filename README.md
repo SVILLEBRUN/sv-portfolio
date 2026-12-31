@@ -21,7 +21,7 @@ Live at **[sebastien-villebrun.com](https://sebastien-villebrun.com)**.
 - **🎨 Smooth Animations:** Interactive UI micro-interactions driven by `@vueuse/motion` and Lottie.
 - **📩 Integrated Contact Form:** Direct email delivery through a Nitro server route (`/api/contact`) powered by [Nodemailer](https://nodemailer.com/) (Gmail SMTP).
 - **🐳 Docker Ready:** Fully containerized setup with optimized builds for both Development and Production.
-- **🛡️ Type Safe:** Written in TypeScript, with every piece of content validated by zod schemas.
+- **🛡️ Type Safe:** Written in TypeScript, with the structure of the content described by zod schemas.
 
 ---
 
