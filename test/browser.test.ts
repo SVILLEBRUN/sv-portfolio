@@ -201,10 +201,13 @@ describe('changing the language', () => {
         await page.getByRole('option', { name: 'Español' }).click()
         await expectSpanish()
 
-        // The sections are new ones: the header must follow them again
+        // The sections are new ones: the header must follow them again. The page still grows while its new content
+        // settles, which moves the sections: scroll again until the header follows
         for (const section of ['projects', 'contact']) {
-            await page.locator(`#${section}`).evaluate(element => element.scrollIntoView())
-            await expectPage(page.locator(`header nav a[href="#${section}"]`)).toHaveAttribute('aria-current', /./)
+            await expectPage(async () => {
+                await page.locator(`#${section}`).evaluate(element => element.scrollIntoView({ behavior: 'instant' }))
+                await expectPage(page.locator(`header nav a[href="#${section}"]`)).toHaveAttribute('aria-current', /./, { timeout: 1_000 })
+            }).toPass({ timeout: 10_000 })
         }
     })
 
