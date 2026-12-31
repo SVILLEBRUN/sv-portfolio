@@ -13,7 +13,8 @@
     "generate": "nuxt generate",
     "preview": "nuxt preview",
     "postinstall": "nuxt prepare",
-    "test": "vitest run"
+    "test": "vitest run",
+    "test:image": "docker build . --file Dockerfile.dependencies --tag sv-portfolio-dependencies:test && docker build . --target production-stage --build-context sebvillebrun/sv-portfolio-dependencies:latest=docker-image://sv-portfolio-dependencies:test --tag sv-portfolio:test && vitest run --config test/image/vitest.config.ts"
   },
   "dependencies": {
     "@lottiefiles/dotlottie-vue": "^0.13.6",
