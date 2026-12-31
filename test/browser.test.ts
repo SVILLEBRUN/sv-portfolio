@@ -200,6 +200,12 @@ describe('changing the language', () => {
         await page.locator('header').getByRole('button', { name: 'English' }).click()
         await page.getByRole('option', { name: 'Español' }).click()
         await expectSpanish()
+
+        // The sections are new ones: the header must follow them again
+        for (const section of ['projects', 'contact']) {
+            await page.locator(`#${section}`).evaluate(element => element.scrollIntoView())
+            await expectPage(page.locator(`header nav a[href="#${section}"]`)).toHaveAttribute('aria-current', /./)
+        }
     })
 
     test('from the menu of a phone', async () => {
@@ -232,6 +238,26 @@ test('each project opens with its pictures, and gives the focus back when it clo
     }
     expect(tab.problems).toEqual([])
     expect(tab.failedRequests).toEqual([])
+})
+
+test('the carousel stops under a click, and starts again when the mouse leaves', async () => {
+    await open('/en')
+    const carousel = page.getByRole('region').filter({ has: page.locator('[aria-roledescription="slide"]') })
+    const position = () => carousel.locator('[data-slot="container"]').evaluate(element => element.style.transform)
+    const isMoving = async () => {
+        const before = await position()
+        await page.waitForTimeout(300)
+        return await position() !== before
+    }
+    await carousel.scrollIntoViewIfNeeded()
+    await expect.poll(isMoving, { timeout: 10_000 }).toBe(true)
+
+    await carousel.hover()
+    await page.mouse.down()
+    await page.mouse.up()
+    await expect.poll(isMoving, { timeout: 10_000 }).toBe(false)
+    await page.mouse.move(0, 0)
+    await expect.poll(isMoving, { timeout: 10_000 }).toBe(true)
 })
 
 test('the email button copies the address, plays its animation, then comes back', async () => {

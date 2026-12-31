@@ -200,7 +200,14 @@ describe('limits', () => {
         }
         expect(await send('2001:db8:0:1:1234:5678:9abc:def0')).toBe(429)
         expect(await send('2001:db8:0:2::1')).toBe(200)
-        expect(await send('2001:db8::1')).toBe(200)
+    })
+
+    test('an IPv6 network is recognized when its zeros are left out', async () => {
+        for (const ip of ['2001:db8::1', '2001:db8::2:0:0:1', '2001:db8:0:0:3::', '2001:db8::4:5:6:7', '2001:db8:0:0:0:0:0:8']) {
+            expect(await send(ip)).toBe(200)
+        }
+        expect(await send('2001:db8::9')).toBe(429)
+        expect(await send('2001:db8:9::')).toBe(200)
     })
 
     test('an IPv4 address written as IPv6 is the same visitor, and not a whole network', async () => {
@@ -272,9 +279,10 @@ describe('when Gmail refuses the message', () => {
     })
 })
 
-test.each(Object.keys(mailSettings))('without %s, the form answers an error and nothing is sent', async (name) => {
+test.each(Object.keys(mailSettings))('without %s, the form answers an error without calling Gmail', async (name) => {
+    const before = gmail.connections()
     await server.stop()
     server = await startServer({ gmail, env: { ...mailSettings, [name]: '' } })
     expect(await send()).toBe(500)
-    expect(gmail.mails).toEqual([])
+    expect(gmail.connections()).toBe(before)
 })

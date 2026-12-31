@@ -8,6 +8,14 @@ beforeAll(async () => {
 })
 afterAll(() => server.stop())
 
+// Written in the header of the file, whose layout depends on its kind
+function webpWidth(file: Buffer) {
+    const kind = file.toString('latin1', 12, 16)
+    if (kind === 'VP8X') return file.readUIntLE(24, 3) + 1
+    if (kind === 'VP8L') return (file.readUInt16LE(21) & 0x3FFF) + 1
+    return file.readUInt16LE(26) & 0x3FFF
+}
+
 const json = { 'content-type': 'application/json' }
 
 describe('size of the requests', () => {
@@ -65,16 +73,17 @@ describe('images', () => {
         expect(res.headers['cache-control']).toContain('max-age=2592000')
     })
 
-    test('an enlargement stops at 2048 pixels', async () => {
-        const res = await server.request('/_ipx/f_webp&s_9999x9999/frontend.png')
-        expect(res.status).toBe(200)
-        // Size written in the header of a lossy WebP file, or of an extended one
-        const kind = res.body.toString('latin1', 12, 16)
-        const [width, height] = kind === 'VP8X'
-            ? [res.body.readUIntLE(24, 3) + 1, res.body.readUIntLE(27, 3) + 1]
-            : [res.body.readUInt16LE(26) & 0x3FFF, res.body.readUInt16LE(28) & 0x3FFF]
-        expect(width).toBeGreaterThan(0)
-        expect(Math.max(width!, height!)).toBeLessThanOrEqual(2_048)
+    test('no image is wider than 2048 pixels, whatever is asked for', async () => {
+        const pictures = tags((await server.request('/en')).text, 'img')
+            .map(image => /^\/_ipx\/[^/]*(\/projects\/.*)$/.exec(image.src!)?.[1])
+            .filter(path => path !== undefined)
+        const widths = await Promise.all(pictures.map(async (path) => {
+            const res = await server.request(`/_ipx/f_webp&w_9999${path}`)
+            expect(res.status).toBe(200)
+            return webpWidth(res.body)
+        }))
+        // The largest originals are wider
+        expect(Math.max(...widths)).toBe(2_048)
     })
 
     test.each([

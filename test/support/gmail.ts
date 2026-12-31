@@ -10,10 +10,11 @@ export type ReceivedMail = { login: string, envelope: { from: string, to: string
 
 export async function startGmail() {
     const mails: ReceivedMail[] = []
-    const state = { refuseMessages: false }
+    const state = { refuseMessages: false, connections: 0 }
     const sockets = new Set<tls.TLSSocket>()
 
     const server = tls.createServer({ key: readFileSync(paths.tlsKey), cert: readFileSync(paths.tlsCert) }, (socket) => {
+        state.connections++
         sockets.add(socket)
         socket.on('close', () => sockets.delete(socket))
         socket.on('error', () => {})
@@ -72,6 +73,7 @@ export async function startGmail() {
     return {
         port: (server.address() as AddressInfo).port,
         mails,
+        connections: () => state.connections,
         // Makes Gmail refuse every message, or accept them again
         refuseMessages(refuse: boolean) {
             state.refuseMessages = refuse
