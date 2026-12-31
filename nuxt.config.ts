@@ -39,6 +39,12 @@ export default defineNuxtConfig({
     seo: {
         redirectToCanonicalSiteUrl: true,
     },
+    // Bundled with @nuxtjs/seo but not used here. They would respectively expose an image generator that needs a
+    // secret (our og:image is a static file), publish /llms.txt and Markdown copies of the pages, and make every
+    // open page poll the server
+    ogImage: false,
+    aiReady: false,
+    skewProtection: false,
     i18n: {
         baseUrl: 'https://sebastien-villebrun.com',
         locales: [
@@ -57,8 +63,7 @@ export default defineNuxtConfig({
                 'X-Content-Type-Options': 'nosniff',
                 'X-Frame-Options': 'SAMEORIGIN',
                 'Referrer-Policy': 'strict-origin-when-cross-origin',
-                // 30 days, for this host only: no includeSubDomains
-                'Strict-Transport-Security': 'max-age=2592000',
+                // No Strict-Transport-Security: nginx sends it, once for the whole domain (Deply_on_RaspberryPi)
                 'Content-Security-Policy': "object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
                 // Only reported in the browser console for now: enforce it once production shows no violation
                 'Content-Security-Policy-Report-Only': [

@@ -1,17 +1,17 @@
-import { defineContentConfig, defineCollection, z } from '@nuxt/content'
-import type { z as zod } from 'zod'
+import { defineContentConfig, defineCollection, property } from '@nuxt/content'
+import { z } from 'zod'
 
 const createLinkSchema = () => z.object({
     label: z.string().optional(),
     to: z.string().nonempty(),
-    icon: z.string().optional().editor({ input: 'icon' }),
+    icon: property(z.string().optional()).editor({ input: 'icon' }),
     tooltip: z.string().optional()
 })
 
 const createButtonSchema = () => z.object({
     label: z.string().optional(),
     to: z.string().optional(),
-    icon: z.string().optional().editor({ input: 'icon' }),
+    icon: property(z.string().optional()).editor({ input: 'icon' }),
     tooltip: z.string().optional()
 })
 
@@ -35,7 +35,7 @@ export const projectItemSchema = z.object({
     }))
 })
 
-export type ProjectItem = zod.infer<typeof projectItemSchema>
+export type ProjectItem = z.infer<typeof projectItemSchema>
 
 export const contactFormSchema = z.object({
     fullname: z.object({
@@ -70,7 +70,7 @@ export const contactFormSchema = z.object({
     })
 })
 
-export type ContactForm = zod.infer<typeof contactFormSchema>
+export type ContactForm = z.infer<typeof contactFormSchema>
 
 export default defineContentConfig({
     collections: {

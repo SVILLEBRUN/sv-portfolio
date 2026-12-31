@@ -10,7 +10,7 @@ const singleLine = (max: number) => z.string().min(1).max(max).regex(/^\P{Cc}*$/
 
 const contactSchema = z.object({
     from: singleLine(500),
-    replyTo: singleLine(254).email(),
+    replyTo: z.email().max(254),
     subject: singleLine(300),
     text: z.string().min(1).max(25_000),
 })
@@ -64,7 +64,8 @@ export default defineEventHandler(async (event) => {
 
     try {
         await transporter.sendMail({
-            from,
+            // An object, not a string: a name holding an '@', a quote or a parenthesis would make the address unreadable
+            from: { name: from, address: replyTo },
             replyTo,
             to: config.mailTarget,
             subject,

@@ -204,9 +204,12 @@ function dismissDraft() {
     deleteDraft()
 }
 
+// zod compiles its validators with `new Function` by default, which our Content Security Policy doesn't allow
+z.config({ jitless: true })
+
 const schema = z.object({
     fullname: z.string().min(1, props.text_content.fullname.alert),
-    email: z.string().email(props.text_content.email.alert),
+    email: z.email(props.text_content.email.alert),
     subject: z.string().min(1, props.text_content.subject.alert),
     message: z.string().min(1, props.text_content.message.alert)
 })
@@ -224,7 +227,7 @@ async function onSubmit(event: FormSubmitEvent<FormSchema>) {
     try {
         const full_message = event.data.message + '\n\n' + 'De : ' + event.data.fullname + ' - ' + event.data.email
         await mail.send({
-            from: 'Portfolio - ' + event.data.fullname + ' <' + event.data.email + '>',
+            from: 'Portfolio - ' + event.data.fullname,
             replyTo: event.data.email,
             subject: event.data.subject,
             text: full_message

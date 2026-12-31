@@ -8,7 +8,8 @@ WORKDIR /app
 
 ENV CI=true
 
-RUN npm install -g pnpm@12
+# pnpm 12 has a critical vulnerability before 12.10.0
+RUN npm install -g "pnpm@^12.10.0"
 
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml *.npmrc ./
 
