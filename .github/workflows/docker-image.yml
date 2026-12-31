@@ -28,6 +28,7 @@ jobs:
               - '.npmrc'
 
       - name: Set up Docker Buildx
+        id: buildx
         uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
 
       - name: Log in to Docker Hub
@@ -40,6 +41,7 @@ jobs:
         if: steps.changes.outputs.dependencies == 'true'
         run: |
           docker buildx build ./ \
+            --builder ${{ steps.buildx.outputs.name }} \
             --platform linux/arm64 \
             --file ./Dockerfile.dependencies \
             --tag sebvillebrun/sv-portfolio-dependencies:latest \
@@ -48,6 +50,7 @@ jobs:
       - name: Build and push sv-portfolio image
         run: |
           docker buildx build ./ \
+            --builder ${{ steps.buildx.outputs.name }} \
             --platform linux/arm64 \
             --file ./Dockerfile \
             --target production-stage \
