@@ -157,6 +157,45 @@ describe('the contact form', () => {
         expect(await values()).toEqual({ fullname: '', email: '', subject: '', message: '' })
     })
 
+    test('after a failure, the same page can send the message again', async () => {
+        await open('/en')
+        await failToSend()
+        const [response] = await Promise.all([contactResponse(), submit()])
+        expect(response.status()).toBe(200)
+        expect(gmail.mails).toHaveLength(1)
+        expect(gmail.mails[0]!.content.text).toContain('Can we talk about it?')
+    })
+
+    test('a new failure replaces the draft, and the offer of the old one', async () => {
+        await open('/en')
+        await failToSend()
+        await page.reload()
+        await restoreButton().waitFor()
+
+        gmail.refuseMessages(true)
+        await field('subject').fill('Another project')
+        await field('message').fill('A newer message')
+        await Promise.all([contactResponse(), submit()])
+        await expectPage(restoreButton()).toHaveCount(0)
+
+        await page.reload()
+        await restoreButton().click()
+        await expect.poll(values).toMatchObject({ subject: 'Another project', message: 'A newer message' })
+    })
+
+    test('works in a browser that blocks the storage', async () => {
+        await page.addInitScript(() => {
+            for (const name of ['sessionStorage', 'localStorage']) {
+                Object.defineProperty(window, name, { get: () => { throw new DOMException('Blocked', 'SecurityError') } })
+            }
+        })
+        await open('/en')
+        await fillForm()
+        const [response] = await Promise.all([contactResponse(), submit()])
+        expect(response.status()).toBe(200)
+        await expect.poll(values).toMatchObject({ subject: '', message: '' })
+    })
+
     test('forgets the draft when the visitor closes the offer', async () => {
         await open('/en')
         await failToSend()
@@ -235,7 +274,8 @@ test('each project opens with its pictures, and gives the focus back when it clo
         // The pictures of the details have their own sizes
         await expect.poll(() => dialog.locator('img').evaluateAll(images =>
             images.length > 0 && (images as HTMLImageElement[]).every(image => image.complete && image.naturalWidth > 0)), { timeout: 10_000 }).toBe(true)
-        await page.keyboard.press('Escape')
+        // The first button of the details closes them, like the Escape key
+        await (index % 2 ? page.keyboard.press('Escape') : dialog.getByRole('button').first().click())
         await expectPage(dialog).toHaveCount(0)
         await expectPage(projects.nth(index)).toBeFocused()
     }
@@ -285,6 +325,35 @@ test('the email button copies the address, plays its animation, then comes back'
     await expectPage(button).toHaveText(label)
     await expectPage(page.locator('#about canvas')).toHaveCount(0)
     expect(tab.problems).toEqual([])
+})
+
+test('copying the address again restarts the delay before the button comes back', async () => {
+    await tab.context.grantPermissions(['clipboard-read', 'clipboard-write'])
+    await page.clock.install()
+    await open('/en')
+    const button = page.locator('#about button').filter({ has: page.locator('svg rect') })
+    const label = await button.innerText()
+
+    await button.click()
+    await expectPage(button).not.toHaveText(label)
+    await page.clock.runFor(6_000)
+    await button.click()
+    // 12 seconds after the first copy, but 6 after the second
+    await page.clock.runFor(6_000)
+    expect(await button.innerText()).not.toBe(label)
+    await page.clock.runFor(5_000)
+    await expectPage(button).toHaveText(label)
+})
+
+test('an icon that the site fails to serve is not requested from another site', async () => {
+    await open('/en')
+    // The icons of the details are only requested when they open
+    const refused = page.waitForResponse(response => response.url().includes('/api/_nuxt_icon/') && response.status() === 502)
+    await page.route('**/api/_nuxt_icon/**', route => route.fulfill({ status: 502 }))
+    await page.locator('#projects button[aria-haspopup="dialog"]').first().click()
+    await refused
+    // Leaves time for a second request: any request to another site is blocked, and fails the test
+    await page.waitForTimeout(1_000)
 })
 
 test('the error page leads back to the site', async () => {

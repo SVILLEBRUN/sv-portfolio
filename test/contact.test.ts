@@ -194,6 +194,19 @@ describe('limits', () => {
         expect(await send('127.0.0.1')).toBe(429)
     })
 
+    // The visitor writes this header freely: trusting it would give a new quota to each invented address
+    test.each([
+        ['with the Cloudflare header', { 'cf-connecting-ip': '203.0.113.1' }],
+        ['without it', {}]
+    ])('X-Forwarded-For does not make another visitor, %s', async (_, headers) => {
+        const sendAs = async (forwarded: string) => (await post(message, undefined, {
+            headers: { 'content-type': 'application/json', ...headers, 'x-forwarded-for': forwarded }
+        })).status
+        for (let i = 1; i <= 5; i++) expect(await sendAs(`198.51.100.${i}`)).toBe(200)
+        expect(await sendAs('198.51.100.6')).toBe(429)
+        expect(gmail.mails).toHaveLength(5)
+    })
+
     test('the addresses of one IPv6 network count as one visitor', async () => {
         for (const ip of ['2001:db8:0:1::1', '2001:db8:0:1::2', '2001:0DB8:0000:0001:0000:0000:0000:0003', '2001:db8:0:1:a:b:c:d', '2001:db8:0:1:ffff::']) {
             expect(await send(ip)).toBe(200)

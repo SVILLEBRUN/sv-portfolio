@@ -189,6 +189,11 @@ describe('search engines', () => {
     })
 })
 
+// @nuxtjs/seo publishes them by default, see nuxt.config.ts
+test.each(['/llms.txt', '/llms-full.txt', '/en.md'])('%s is not published', async (path) => {
+    expect((await server.request(path)).status).toBe(404)
+})
+
 test('the favicon is served', async () => {
     const res = await server.request('/favicon.svg')
     expect(res.status).toBe(200)
