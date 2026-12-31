@@ -17,6 +17,10 @@ RUN pnpm run build
 # Stage 2: Production (standalone, lightweight final image)
 FROM node:26-alpine AS production-stage
 RUN apk update && apk upgrade --no-cache
+
+# The server runs with node alone: npm only brings its own vulnerable libraries
+RUN rm -r /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx
+
 WORKDIR /app
 
 # Nuxt Content writes its SQLite database next to the server files at startup
