@@ -2,3 +2,8 @@ allowBuilds:
   better-sqlite3: true
   esbuild: true
   vue-demi: true
+overrides:
+  # archiver 8.0.0 still asks for readdir-glob 3. Remove this once archiver asks for readdir-glob 4.
+  archiver>readdir-glob@3.0.1: ^4.0.1
+  # @vercel/nft 1.11 still asks for glob 14. Remove this once it asks for glob 15.
+  '@vercel/nft>glob@14.0.9': ^15.0.14
