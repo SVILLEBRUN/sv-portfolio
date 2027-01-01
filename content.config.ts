@@ -1,17 +1,19 @@
 import { defineContentConfig, defineCollection, property } from '@nuxt/content'
 import { z } from 'zod'
 
+// .optional() comes after property(): zod 4 can't convert property(z.string().optional()), and @nuxt/content then drops
+// all the fields of the collection, with only an error in the build logs
 const createLinkSchema = () => z.object({
     label: z.string().optional(),
     to: z.string().nonempty(),
-    icon: property(z.string().optional()).editor({ input: 'icon' }),
+    icon: property(z.string()).editor({ input: 'icon' }).optional(),
     tooltip: z.string().optional()
 })
 
 const createButtonSchema = () => z.object({
     label: z.string().optional(),
     to: z.string().optional(),
-    icon: property(z.string().optional()).editor({ input: 'icon' }),
+    icon: property(z.string()).editor({ input: 'icon' }).optional(),
     tooltip: z.string().optional()
 })
 

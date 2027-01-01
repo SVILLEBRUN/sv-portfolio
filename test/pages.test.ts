@@ -99,6 +99,15 @@ describe('translations', () => {
 
     // A field missing in one language leaves a hole in the page, without any error
     test.each(['index', 'header', 'footer', 'seo', 'error', 'about_me'])('%s fills the same fields in every language', expectSameFields)
+
+    // When @nuxt/content can't convert the schema of a collection, it only logs an error and drops its fields
+    test.each([
+        { collection: 'header', fields: ['.language_label', '.links[].label', '.links[].to'] },
+        { collection: 'index', fields: ['.hero.title', '.about.title', '.projects.items[].title', '.contact.form.submit.label', '.contact.email_button.icon', '.contact.linkedin_button.icon', '.contact.github_button.icon'] },
+        { collection: 'footer', fields: ['.nav_links[].to', '.social_media_links[].to', '.social_media_links[].icon', '.contact.email', '.copyright'] }
+    ])('$collection keeps the fields of its schema', async ({ collection, fields }) => {
+        expect(await fieldsOf(collection, 'fr')).toEqual(expect.arrayContaining(fields))
+    })
 })
 
 describe('choice of the language', () => {
