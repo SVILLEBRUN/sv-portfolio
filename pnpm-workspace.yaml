@@ -9,3 +9,5 @@ overrides:
   '@vercel/nft>glob@14.0.9': ^15.0.14
   # @mapbox/node-pre-gyp 2.0.3 still asks for tar 7. Remove this once a version published on npm asks for tar 8.
   '@mapbox/node-pre-gyp>tar@7.5.24': ^8.2.1
+  # @nuxt/content 3.17 still asks for zod 3. Remove this once it asks for zod 4.
+  '@nuxt/content>zod@3.25.76': ^4.6.7
