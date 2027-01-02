@@ -15,7 +15,7 @@ Personal portfolio of Sébastien Villebrun, live at https://sebastien-villebrun.
 
 ## Git
 
-**Never commit (or push) without asking the user first**, even when a task is finished. Pushing to `master` deploys to production (see Deployment). When asked to commit, use the `commit` skill (`.claude/skills/commit/`), which holds the message format and splitting rules.
+**Never commit (or push) without asking the user first**, even when a task is finished. Pushing to `master` builds and publishes the production images, without deploying them (see Deployment). When asked to commit, use the `commit` skill (`.claude/skills/commit/`), which holds the message format and splitting rules.
 
 ## Commands
 
